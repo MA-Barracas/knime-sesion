@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KNIME Rule Engine - Cheatsheet</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#111827;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --accent:#22d3ee;
+  --accent2:#a78bfa;
+  --border:#1f2937;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  background:linear-gradient(135deg,var(--bg),#111827 45%,#0b1020);
+  color:var(--text);
+}
+.container{
+  max-width:1200px;
+  margin:48px auto;
+  padding:0 20px;
+}
+header{
+  margin-bottom:24px;
+}
+h1{
+  font-size: clamp(24px, 3vw, 36px);
+  margin:0 0 8px;
+  letter-spacing:.2px;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:14px;
+}
+.card{
+  background:rgba(17,24,39,.7);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+.table-wrap{
+  width:100%;
+  overflow:auto;
+}
+table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+}
+thead th{
+  position:sticky;
+  top:0;
+  background:linear-gradient(180deg,rgba(17,24,39,1),rgba(17,24,39,.9));
+  color:#e2e8f0;
+  text-align:left;
+  font-weight:600;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{
+  padding:14px 16px;
+  border-bottom:1px dashed rgba(148,163,184,.2);
+  vertical-align:top;
+}
+tbody tr:nth-child(odd){
+  background:rgba(255,255,255,.02);
+}
+.badge{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid rgba(148,163,184,.3);
+  color:#cbd5e1;
+  font-size:12px;
+  background:rgba(2,6,23,.35);
+}
+.badge.purple{ border-color: rgba(167,139,250,.5); color:#e9d5ff;}
+.badge.cyan{ border-color: rgba(34,211,238,.5); color:#cffafe;}
+code, pre{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12.5px;
+}
+pre{
+  margin:0;
+  padding:12px;
+  background:rgba(2,6,23,.55);
+  border:1px solid rgba(148,163,184,.25);
+  border-radius:10px;
+  overflow:auto;
+}
+.footer{
+  margin-top:16px;
+  color:var(--muted);
+  font-size:12px;
+}
+.kicker{
+  color:var(--accent);
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="kicker">KNIME · Rule Engine</div>
+    <h1>Cheat‑sheet de reglas típicas</h1>
+    <div class="subtitle">Bloques listos para copiar en el nodo <strong>Rule Engine (Column / Date&Time)</strong>.</div>
+  </header>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Caso</th>
+            <th>Reglas (pegar en Rule Engine)</th>
+            <th>¿Qué hace?</th>
+            <th>Tipo salida</th>
+            <th>Nodo</th>
+          </tr>
+        </thead>
+        <tbody>
+<tr><td>Binarización</td><td><pre><code>$score$ &gt;= 0.8 =&gt; 1
+TRUE =&gt; 0</code></pre></td><td>Marca 1 si `score` ≥ 0.8</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Rangos (binning)</td><td><pre><code>$age$ &lt; 18 =&gt; &quot;minor&quot;
+$age$ &gt;= 18 AND $age$ &lt; 65 =&gt; &quot;adult&quot;
+$age$ &gt;= 65 =&gt; &quot;senior&quot;</code></pre></td><td>Clasifica por edades</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Clipping</td><td><pre><code>$amount$ &lt; 0 =&gt; 0
+$amount$ &gt; 10000 =&gt; 10000
+TRUE =&gt; $amount$</code></pre></td><td>Limita valores a [0, 10000]</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>0 como “missing técnico”</td><td><pre><code>MISSING $price$ OR $price$ = 0 =&gt; MISSING
+TRUE =&gt; $price$</code></pre></td><td>Convierte 0 en missing</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Outliers por z-score</td><td><pre><code>ABS($z$) &gt; 3 =&gt; 1
+TRUE =&gt; 0</code></pre></td><td>Flag de outlier</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Sustitución condicional</td><td><pre><code>MISSING $qty$ AND NOT MISSING $qty_imputed$ =&gt; $qty_imputed$
+TRUE =&gt; $qty$</code></pre></td><td>Usa `qty_imputed` si falta `qty`</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Búsqueda por patrón</td><td><pre><code>LIKE($desc$, &quot;*error*&quot;) =&gt; &quot;error&quot;
+LIKE($desc$, &quot;*timeout*&quot;) =&gt; &quot;timeout&quot;
+TRUE =&gt; &quot;other&quot;</code></pre></td><td>Etiqueta por keywords</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Prefijo / sufijo</td><td><pre><code>LIKE($code$, &quot;A*&quot;) =&gt; &quot;A-family&quot;
+LIKE($code$, &quot;*-EU&quot;) =&gt; &quot;europe&quot;
+TRUE =&gt; &quot;other&quot;</code></pre></td><td>Clasifica por prefijo/sufijo</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Lista de valores</td><td><pre><code>IN($country$, &quot;ES&quot;,&quot;PT&quot;,&quot;FR&quot;,&quot;IT&quot;) =&gt; &quot;southern-eu&quot;
+TRUE =&gt; &quot;other&quot;</code></pre></td><td>Pertinencia a conjunto</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Regex</td><td><pre><code>MATCHES($id$, &quot;^[A-Z]{2}\d{6}$&quot;) =&gt; 1
+TRUE =&gt; 0</code></pre></td><td>Valida patrón ID</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Normalizar imposibles</td><td><pre><code>$temperature$ &lt; -80 OR $temperature$ &gt; 80 =&gt; MISSING
+TRUE =&gt; $temperature$</code></pre></td><td>Quita valores físicamente imposibles</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Prioridad entre columnas</td><td><pre><code>NOT MISSING $email_verified$ =&gt; $email_verified$
+NOT MISSING $email$ =&gt; $email$
+TRUE =&gt; &quot;unknown&quot;</code></pre></td><td>Elige la mejor fuente disponible</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Filas incompletas</td><td><pre><code>MISSING $name$ OR MISSING $surname$ OR MISSING $dni$ =&gt; 1
+TRUE =&gt; 0</code></pre></td><td>Flag de registro incompleto</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Escala de riesgo</td><td><pre><code>$amount$ &gt;= 5000 AND $chargebacks$ &gt;= 2 =&gt; &quot;high&quot;
+$amount$ &gt;= 1000 AND $chargebacks$ = 0 =&gt; &quot;medium&quot;
+TRUE =&gt; &quot;low&quot;</code></pre></td><td>Segmenta por riesgo</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Segmento por valor</td><td><pre><code>$revenue$ &gt;= 100000 =&gt; &quot;A&quot;
+$revenue$ &gt;= 20000 =&gt; &quot;B&quot;
+$revenue$ &gt;= 5000 =&gt; &quot;C&quot;
+TRUE =&gt; &quot;D&quot;</code></pre></td><td>ABCD por ingresos</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Fecha fija (legacy)</td><td><pre><code>$created_at$ &lt; DATE(&quot;2025-01-01&quot;) =&gt; &quot;legacy&quot;
+TRUE =&gt; &quot;current&quot;</code></pre></td><td>Clasifica por antigüedad</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Date&amp;Time)</span></td></tr>
+<tr><td>Últimos 30 días</td><td><pre><code>$created_at$ &gt;= NOW() - P30D =&gt; 1
+TRUE =&gt; 0</code></pre></td><td>Flag “reciente”</td><td><span class="badge cyan">Number</span></td><td><span class="badge purple">Rule Engine (Date&amp;Time)</span></td></tr>
+<tr><td>Relleno jerárquico + default</td><td><pre><code>MISSING $postcode$ AND NOT MISSING $country$ =&gt; $country$
+MISSING $postcode$ AND MISSING $country$ =&gt; &quot;UNKNOWN&quot;
+TRUE =&gt; $postcode$</code></pre></td><td>Imputa con `country`; si ambos faltan, `UNKNOWN`</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+<tr><td>Buckets múltiples</td><td><pre><code>$units$ &lt;= 0 =&gt; &quot;invalid&quot;
+$units$ &lt; 10 =&gt; &quot;low&quot;
+$units$ &lt; 100 =&gt; &quot;mid&quot;
+TRUE =&gt; &quot;high&quot;</code></pre></td><td>Categorización por tramos</td><td><span class="badge cyan">String</span></td><td><span class="badge purple">Rule Engine (Column)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Pro tip: pon primero las reglas más específicas; usa <code>TRUE</code> como “si nada más aplica”.</div>
+</div>
+</body>
+</html>
